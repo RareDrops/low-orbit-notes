@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getPublishedPosts } from '@features/posts/index';
+import PostCard from '@features/posts/PostCard.astro';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="Low Orbit Notes — Personal Blog"
+  description="Personal field notes, software essays, and experiments from Low Orbit Notes."
+>
+  <section class="page-intro">
+    <h1 class="page-title">Low Orbit Notes</h1>
+    <p class="page-subtitle">
+      Field notes on software craftsmanship, agentic workflows, and building durable tools on the
+      web.
+    </p>
+  </section>
+
+  <section aria-label="Published notes">
+    {
+      posts.length === 0 ? (
+        <p class="empty-state">No published notes yet.</p>
+      ) : (
+        <ol class="post-list" data-testid="post-list">
+          {posts.map((post) => (
+            <li>
+              <PostCard post={post} />
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .post-list {
+    display: grid;
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .empty-state {
+    color: var(--color-ink-muted);
+    font-style: italic;
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About — Low Orbit Notes"
+  description="About Low Orbit Notes, a personal blog focused on engineering craft and clear writing."
+>
+  <section class="page-intro">
+    <h1 class="page-title">About</h1>
+    <p class="page-subtitle">
+      A quiet space for notes on software architecture, small web tools, and deliberate workflows.
+    </p>
+  </section>
+
+  <div class="prose" data-testid="about-content">
+    <p>
+      <strong>Low Orbit Notes</strong> is a personal blog built with Astro, strict TypeScript, and
+      schema-validated Markdown content collections.
+    </p>
+    <p>
+      Every post lives in version-controlled Markdown and passes deterministic typechecks, boundary
+      lint rules, unit tests, and automated browser verification before it ships.
+    </p>
+    <p>
+      <a href="/">Browse all notes →</a>
+    </p>
+  </div>
+</BaseLayout>

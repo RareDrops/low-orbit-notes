@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getPublishedPosts, renderPost, type PublishedPost } from '@features/posts/index';
+import PostArticle from '@features/posts/PostArticle.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: PublishedPost;
+}
+
+const { post } = Astro.props;
+const { Content } = await renderPost(post);
+---
+
+<BaseLayout title={`${post.title} — Low Orbit Notes`} description={post.description}>
+  <nav class="post-back-nav" aria-label="Post navigation">
+    <a id="back-to-notes" class="back-link" href="/">← Back to all notes</a>
+  </nav>
+  <PostArticle post={post}>
+    <Content />
+  </PostArticle>
+</BaseLayout>
+
+<style>
+  .post-back-nav {
+    margin-bottom: 1.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--color-accent);
+  }
+</style>
