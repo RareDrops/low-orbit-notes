@@ -2,6 +2,7 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { getPublishedPosts, renderPost, type PublishedPost } from '@features/posts/index';
 import PostArticle from '@features/posts/PostArticle.astro';
+import { withBase } from '@lib/site-path';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -17,11 +18,12 @@ interface Props {
 
 const { post } = Astro.props;
 const { Content } = await renderPost(post);
+const homeHref = withBase('/', import.meta.env.BASE_URL);
 ---
 
 <BaseLayout title={`${post.title} — Low Orbit Notes`} description={post.description}>
   <nav class="post-back-nav" aria-label="Post navigation">
-    <a id="back-to-notes" class="back-link" href="/">← Back to all notes</a>
+    <a id="back-to-notes" class="back-link" href={homeHref}>← Back to all notes</a>
   </nav>
   <PostArticle post={post}>
     <Content />

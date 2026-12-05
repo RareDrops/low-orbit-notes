@@ -1,16 +1,22 @@
 ---
+import { stripBase, withBase } from '@lib/site-path';
+
 interface Props {
   currentPath: string;
 }
 
 const { currentPath } = Astro.props;
-const isNotesActive = currentPath === '/' || currentPath.startsWith('/posts');
-const isAboutActive = currentPath === '/about' || currentPath === '/about/';
+const base = import.meta.env.BASE_URL;
+const routePath = stripBase(currentPath, base);
+const isNotesActive = routePath === '/' || routePath.startsWith('/posts');
+const isAboutActive = routePath === '/about' || routePath === '/about/';
+const homeHref = withBase('/', base);
+const aboutHref = withBase('/about', base);
 ---
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a id="site-brand" class="site-brand" href="/">
+    <a id="site-brand" class="site-brand" href={homeHref}>
       <span class="site-brand__mark" aria-hidden="true"></span>
       <span>Low Orbit Notes</span>
     </a>
@@ -18,7 +24,7 @@ const isAboutActive = currentPath === '/about' || currentPath === '/about/';
       <a
         id="nav-notes"
         class="site-nav__link"
-        href="/"
+        href={homeHref}
         aria-current={isNotesActive ? 'page' : undefined}
       >
         Notes
@@ -26,7 +32,7 @@ const isAboutActive = currentPath === '/about' || currentPath === '/about/';
       <a
         id="nav-about"
         class="site-nav__link"
-        href="/about"
+        href={aboutHref}
         aria-current={isAboutActive ? 'page' : undefined}
       >
         About
