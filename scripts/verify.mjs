@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import astroConfig from '../astro.config.mjs';
 
 const MIME_TYPES = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -19,11 +20,31 @@ const MIME_TYPES = new Map([
   ['.xml', 'application/xml; charset=utf-8'],
 ]);
 
+function normalizeBase(base) {
+  const trimmed = String(base ?? '')
+    .trim()
+    .replace(/^\/+|\/+$/g, '');
+  return trimmed.length === 0 ? '/' : `/${trimmed}`;
+}
+
+function joinBasePath(basePath, route) {
+  const normalizedBase = normalizeBase(basePath);
+  const normalizedRoute = route.startsWith('/') ? route : `/${route}`;
+  if (normalizedBase === '/') {
+    return normalizedRoute;
+  }
+  if (normalizedRoute === normalizedBase || normalizedRoute.startsWith(`${normalizedBase}/`)) {
+    return normalizedRoute;
+  }
+  return `${normalizedBase}${normalizedRoute}`;
+}
+
 function parseArgs(argv) {
   const options = {
     featureMapPath: 'docs/feature-map.json',
     distDir: 'dist',
     artifactsDir: '.verify-artifacts',
+    basePath: normalizeBase(astroConfig.base ?? '/'),
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -37,15 +58,29 @@ function parseArgs(argv) {
     } else if (arg === '--artifacts' && argv[i + 1]) {
       options.artifactsDir = argv[i + 1];
       i += 1;
+    } else if (arg === '--base' && argv[i + 1]) {
+      options.basePath = normalizeBase(argv[i + 1]);
+      i += 1;
     }
   }
 
   return options;
 }
 
-async function resolveStaticFile(distRoot, requestPath) {
+async function resolveStaticFile(distRoot, requestPath, basePath) {
   const cleanUrlPath = decodeURIComponent(requestPath.split('?')[0] ?? '/');
-  const relativePath = cleanUrlPath.replace(/^\/+/, '');
+  let appPath = cleanUrlPath;
+  if (basePath !== '/') {
+    if (cleanUrlPath === basePath || cleanUrlPath === `${basePath}/`) {
+      appPath = '/';
+    } else if (cleanUrlPath.startsWith(`${basePath}/`)) {
+      appPath = cleanUrlPath.slice(basePath.length);
+    } else {
+      return null;
+    }
+  }
+
+  const relativePath = appPath.replace(/^\/+/, '');
   const baseCandidate = path.resolve(distRoot, relativePath);
 
   if (!baseCandidate.startsWith(distRoot)) {
@@ -75,11 +110,11 @@ async function resolveStaticFile(distRoot, requestPath) {
   return null;
 }
 
-function startStaticServer(distDir) {
+function startStaticServer(distDir, basePath) {
   const distRoot = path.resolve(distDir);
   const server = http.createServer(async (req, res) => {
     try {
-      const filePath = await resolveStaticFile(distRoot, req.url ?? '/');
+      const filePath = await resolveStaticFile(distRoot, req.url ?? '/', basePath);
       if (!filePath) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('Not found');
@@ -158,7 +193,7 @@ async function loadPreconditions(options) {
   return { ok: true, features: parsed };
 }
 
-async function verifyFeature(browser, baseUrl, artifactsDir, feature) {
+async function verifyFeature(browser, baseUrl, basePath, artifactsDir, feature) {
   const failures = [];
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
@@ -181,14 +216,15 @@ async function verifyFeature(browser, baseUrl, artifactsDir, feature) {
     }
   });
 
-  const targetUrl = `${baseUrl}${feature.route}`;
+  const mountedRoute = joinBasePath(basePath, feature.route);
+  const targetUrl = `${baseUrl}${mountedRoute}`;
   const desktopShot = path.join(artifactsDir, `${feature.id}-desktop.png`);
   const mobileShot = path.join(artifactsDir, `${feature.id}-mobile.png`);
 
   try {
     const response = await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
     if (!response || response.status() >= 400) {
-      failures.push(`HTTP status ${response ? response.status() : 'none'} for ${feature.route}`);
+      failures.push(`HTTP status ${response ? response.status() : 'none'} for ${mountedRoute}`);
     }
 
     const title = await page.title();
@@ -226,11 +262,17 @@ async function verifyFeature(browser, baseUrl, artifactsDir, feature) {
       if (!canClick) {
         failures.push(`Click-through selector not visible: ${feature.clickThrough.selector}`);
       } else {
-        await Promise.all([page.waitForURL(() => true), link.click()]);
+        const beforePathname = new URL(page.url()).pathname;
+        await Promise.all([
+          page.waitForURL((url) => url.pathname !== beforePathname),
+          link.click(),
+        ]);
+        await page.waitForLoadState('domcontentloaded');
         const pathname = new URL(page.url()).pathname;
-        if (!pathname.includes(feature.clickThrough.expectedUrlPattern)) {
+        const expectedPattern = joinBasePath(basePath, feature.clickThrough.expectedUrlPattern);
+        if (!pathname.includes(expectedPattern)) {
           failures.push(
-            `Click-through navigated to "${pathname}", expected pattern "${feature.clickThrough.expectedUrlPattern}"`,
+            `Click-through navigated to "${pathname}", expected pattern "${expectedPattern}"`,
           );
         }
       }
@@ -251,7 +293,7 @@ async function verifyFeature(browser, baseUrl, artifactsDir, feature) {
 
   return {
     id: feature.id,
-    route: feature.route,
+    route: mountedRoute,
     passed: failures.length === 0,
     failures,
     screenshots: [desktopShot, mobileShot],
@@ -274,7 +316,7 @@ async function main() {
   let serverHandle;
   let browser;
   try {
-    serverHandle = await startStaticServer(options.distDir);
+    serverHandle = await startStaticServer(options.distDir, options.basePath);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     console.error(`BLOCKED: Failed to start static preview server: ${detail}`);
@@ -299,7 +341,13 @@ async function main() {
 
   try {
     for (const feature of preconditions.features) {
-      const result = await verifyFeature(browser, baseUrl, options.artifactsDir, feature);
+      const result = await verifyFeature(
+        browser,
+        baseUrl,
+        options.basePath,
+        options.artifactsDir,
+        feature,
+      );
       results.push(result);
     }
   } finally {

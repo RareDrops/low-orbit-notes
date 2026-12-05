@@ -5,6 +5,7 @@
     "ownerDir": "src/pages/index.astro",
     "requiredSelectors": [
       "#site-brand",
+      "#nav-notes[aria-current='page']",
       "main h1",
       "[data-testid='post-list']",
       "[data-testid='post-link']"
@@ -20,6 +21,7 @@
     "route": "/posts/hello-low-orbit",
     "ownerDir": "src/features/posts/",
     "requiredSelectors": [
+      "#nav-notes[aria-current='page']",
       "[data-testid='post-article']",
       "article h1",
       "#back-to-notes",
@@ -39,6 +41,7 @@
     "route": "/posts/designing-the-end-of-a-page",
     "ownerDir": "src/features/posts/",
     "requiredSelectors": [
+      "#nav-notes[aria-current='page']",
       "[data-testid='post-article']",
       "article h1",
       "#back-to-notes",
@@ -59,6 +62,7 @@
     "ownerDir": "src/pages/about.astro",
     "requiredSelectors": [
       "#site-brand",
+      "#nav-about[aria-current='page']",
       "main h1",
       "[data-testid='about-content']"
     ],

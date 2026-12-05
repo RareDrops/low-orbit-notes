@@ -10,6 +10,7 @@ import {
 } from '@features/posts/index';
 import PostArticle from '@features/posts/PostArticle.astro';
 import PostEndNav from '@features/posts/PostEndNav.astro';
+import { withBase } from '@lib/site-path';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -34,12 +35,16 @@ interface Props {
 
 const { post, nextPost, sharedTags } = Astro.props;
 const { Content } = await renderPost(post);
-const shareUrl = new URL(getPostPath(post.id), Astro.site ?? Astro.url).toString();
+const homeHref = withBase('/', import.meta.env.BASE_URL);
+const shareUrl = new URL(
+  withBase(getPostPath(post.id), import.meta.env.BASE_URL),
+  Astro.site ?? Astro.url,
+).toString();
 ---
 
 <BaseLayout title={`${post.title} — Low Orbit Notes`} description={post.description}>
   <nav class="post-back-nav" aria-label="Post navigation">
-    <a id="back-to-notes" class="back-link" href="/">← Back to all notes</a>
+    <a id="back-to-notes" class="back-link" href={homeHref}>← Back to all notes</a>
   </nav>
   <PostArticle post={post}>
     <Content />

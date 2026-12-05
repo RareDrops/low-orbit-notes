@@ -1,5 +1,6 @@
 ---
 import { formatUtcDate, toIsoDate } from '@lib/format-date';
+import { withBase } from '@lib/site-path';
 import { getPostPath, type PostSummary } from './model';
 
 interface Props {
@@ -9,6 +10,8 @@ interface Props {
 }
 
 const { nextPost, sharedTags = [], shareUrl } = Astro.props;
+const allNotesHref = withBase('/', import.meta.env.BASE_URL);
+const nextPostHref = nextPost ? withBase(getPostPath(nextPost.id), import.meta.env.BASE_URL) : null;
 const eyebrow =
   sharedTags.length > 0
     ? `Read next · ${sharedTags
@@ -20,7 +23,7 @@ const eyebrow =
 
 <footer class="post-end" data-testid="post-end" aria-label="End of note">
   <div class="post-end__actions">
-    <a id="post-end-all-notes" class="post-end__back" href="/">← All notes</a>
+    <a id="post-end-all-notes" class="post-end__back" href={allNotesHref}>← All notes</a>
     <div class="post-end__share">
       <button
         type="button"
@@ -35,12 +38,12 @@ const eyebrow =
   </div>
 
   {
-    nextPost && (
+    nextPost && nextPostHref && (
       <section class="post-end__next" aria-label="Suggested next note">
         <p class="post-end__eyebrow">{eyebrow}</p>
         <a
           class="post-end__next-card"
-          href={getPostPath(nextPost.id)}
+          href={nextPostHref}
           data-testid="post-end-next-link"
         >
           <span class="post-end__next-title">{nextPost.title}</span>
