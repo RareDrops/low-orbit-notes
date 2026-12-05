@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+
+  --color-bg: hsl(40 24% 97%);
+  --color-bg-glow: hsl(38 35% 94%);
+  --color-surface: hsl(40 20% 99%);
+  --color-surface-subtle: hsl(38 18% 93%);
+  --color-border: hsl(36 14% 87%);
+  --color-border-strong: hsl(36 14% 76%);
+
+  --color-ink: hsl(220 24% 14%);
+  --color-ink-secondary: hsl(220 14% 32%);
+  --color-ink-muted: hsl(218 12% 42%);
+
+  --color-accent: hsl(212 62% 38%);
+  --color-accent-hover: hsl(212 68% 31%);
+  --color-accent-tint: hsl(212 52% 94%);
+
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --measure: 66ch;
+  --container-max: 48rem;
+  --space-gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 2px hsl(220 20% 20% / 0.04), 0 4px 12px hsl(220 20% 20% / 0.03);
+  --shadow-card-hover: 0 2px 6px hsl(220 20% 20% / 0.06), 0 10px 24px hsl(220 20% 20% / 0.06);
+
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: hsl(220 16% 11%);
+    --color-bg-glow: hsl(218 18% 14%);
+    --color-surface: hsl(220 15% 14%);
+    --color-surface-subtle: hsl(220 14% 18%);
+    --color-border: hsl(220 12% 23%);
+    --color-border-strong: hsl(220 12% 33%);
+
+    --color-ink: hsl(40 20% 93%);
+    --color-ink-secondary: hsl(218 14% 76%);
+    --color-ink-muted: hsl(218 10% 60%);
+
+    --color-accent: hsl(210 72% 66%);
+    --color-accent-hover: hsl(210 80% 74%);
+    --color-accent-tint: hsl(212 36% 22%);
+
+    --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.28), 0 4px 14px hsl(0 0% 0% / 0.18);
+    --shadow-card-hover: 0 4px 10px hsl(0 0% 0% / 0.35), 0 12px 26px hsl(0 0% 0% / 0.25);
+  }
+}

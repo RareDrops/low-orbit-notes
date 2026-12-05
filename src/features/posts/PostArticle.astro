@@ -1,0 +1,83 @@
+---
+import { formatUtcDate, toIsoDate } from '@lib/format-date';
+import type { PostSummary } from './model';
+
+interface Props {
+  post: PostSummary;
+}
+
+const { post } = Astro.props;
+const publishedIso = toIsoDate(post.publishedAt);
+const publishedLabel = formatUtcDate(post.publishedAt);
+---
+
+<article class="post-article" data-testid="post-article">
+  <header class="post-article__header">
+    <div class="post-article__meta">
+      <time datetime={publishedIso}>{publishedLabel}</time>
+      <span aria-hidden="true">·</span>
+      <span>{post.readingTimeMinutes} min read</span>
+      {
+        post.updatedAt && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              Updated <time datetime={toIsoDate(post.updatedAt)}>{formatUtcDate(post.updatedAt)}</time>
+            </span>
+          </>
+        )
+      }
+    </div>
+    <h1 class="post-article__title">{post.title}</h1>
+    <p class="post-article__lead">{post.description}</p>
+    {
+      post.tags.length > 0 && (
+        <ul class="tag-list" aria-label="Post tags">
+          {post.tags.map((tag) => (
+            <li class="tag-pill">{tag}</li>
+          ))}
+        </ul>
+      )
+    }
+  </header>
+  <div class="prose">
+    <slot />
+  </div>
+</article>
+
+<style>
+  .post-article__header {
+    padding-bottom: 2rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .post-article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--color-ink-muted);
+    margin-bottom: 0.875rem;
+  }
+
+  .post-article__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    margin: 0 0 1rem;
+  }
+
+  .post-article__lead {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-ink-secondary);
+    margin: 0 0 1.25rem;
+    max-width: var(--measure);
+  }
+</style>

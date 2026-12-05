@@ -1,0 +1,40 @@
+[
+  {
+    "id": "home",
+    "route": "/",
+    "ownerDir": "src/pages/index.astro",
+    "requiredSelectors": [
+      "#site-brand",
+      "main h1",
+      "[data-testid='post-list']",
+      "[data-testid='post-link']"
+    ],
+    "expectedTitleContains": "Low Orbit Notes",
+    "clickThrough": {
+      "selector": "[data-testid='post-link']",
+      "expectedUrlPattern": "/posts/"
+    }
+  },
+  {
+    "id": "post-detail",
+    "route": "/posts/hello-low-orbit",
+    "ownerDir": "src/features/posts/",
+    "requiredSelectors": [
+      "[data-testid='post-article']",
+      "article h1",
+      "#back-to-notes"
+    ],
+    "expectedTitleContains": "Low Orbit Notes"
+  },
+  {
+    "id": "about",
+    "route": "/about",
+    "ownerDir": "src/pages/about.astro",
+    "requiredSelectors": [
+      "#site-brand",
+      "main h1",
+      "[data-testid='about-content']"
+    ],
+    "expectedTitleContains": "About"
+  }
+]
