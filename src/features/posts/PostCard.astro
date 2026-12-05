@@ -1,5 +1,6 @@
 ---
 import { formatUtcDate, toIsoDate } from '@lib/format-date';
+import { withBase } from '@lib/site-path';
 import { getPostPath, type PostSummary } from './model';
 
 interface Props {
@@ -7,7 +8,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const href = getPostPath(post.id);
+const href = withBase(getPostPath(post.id), import.meta.env.BASE_URL);
 const isoDate = toIsoDate(post.publishedAt);
 const formattedDate = formatUtcDate(post.publishedAt);
 ---
