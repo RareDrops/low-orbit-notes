@@ -3,6 +3,7 @@ Astro 7 static personal blog (`RareDrops/low-orbit-notes`) built with strict Typ
 ### Workflow
 - Run concurrent sessions in isolated git worktrees.
 - Follow user requirements strictly without silent scope expansion.
+- Follow `docs/voice-and-style.md` when drafting blog posts.
 - Verify UI or route changes against the built site (`pnpm build && pnpm verify`) and report the verdict (`PASS`, `FAIL`, or `BLOCKED`) with evidence; update `docs/feature-map.json` whenever routes or verified selectors change.
 - Encode repeated review corrections upward into TypeScript types, ESLint rules (`eslint.config.mjs` / `eslint/feature-boundaries.mjs`), or Vitest tests rather than adding more prose here.
 

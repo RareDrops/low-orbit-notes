@@ -24,9 +24,37 @@
       "#nav-notes[aria-current='page']",
       "[data-testid='post-article']",
       "article h1",
-      "#back-to-notes"
+      "#back-to-notes",
+      "[data-testid='post-end']",
+      "#post-end-all-notes",
+      "[data-testid='copy-post-link']",
+      "[data-testid='post-end-next-link']"
     ],
-    "expectedTitleContains": "Low Orbit Notes"
+    "expectedTitleContains": "Low Orbit Notes",
+    "clickThrough": {
+      "selector": "[data-testid='post-end-next-link']",
+      "expectedUrlPattern": "/posts/designing-the-end-of-a-page"
+    }
+  },
+  {
+    "id": "post-endings-essay",
+    "route": "/posts/designing-the-end-of-a-page",
+    "ownerDir": "src/features/posts/",
+    "requiredSelectors": [
+      "#nav-notes[aria-current='page']",
+      "[data-testid='post-article']",
+      "article h1",
+      "#back-to-notes",
+      "[data-testid='post-end']",
+      "#post-end-all-notes",
+      "[data-testid='copy-post-link']",
+      "[data-testid='post-end-next-link']"
+    ],
+    "expectedTitleContains": "Designing the End of a Page",
+    "clickThrough": {
+      "selector": "[data-testid='post-end-next-link']",
+      "expectedUrlPattern": "/posts/hello-low-orbit"
+    }
   },
   {
     "id": "about",
