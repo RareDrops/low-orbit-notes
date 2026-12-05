@@ -1,22 +1,40 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { getPublishedPosts, renderPost, type PublishedPost } from '@features/posts/index';
+import {
+  getPostPath,
+  getPublishedPosts,
+  renderPost,
+  selectNextPost,
+  type PostSummary,
+  type PublishedPost,
+} from '@features/posts/index';
 import PostArticle from '@features/posts/PostArticle.astro';
+import PostEndNav from '@features/posts/PostEndNav.astro';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return posts.map((post) => ({
-    params: { id: post.id },
-    props: { post },
-  }));
+  return posts.map((post) => {
+    const next = selectNextPost(post, posts);
+    return {
+      params: { id: post.id },
+      props: {
+        post,
+        nextPost: next?.post ?? null,
+        sharedTags: next?.sharedTags ?? [],
+      },
+    };
+  });
 }
 
 interface Props {
   post: PublishedPost;
+  nextPost: PostSummary | null;
+  sharedTags: readonly string[];
 }
 
-const { post } = Astro.props;
+const { post, nextPost, sharedTags } = Astro.props;
 const { Content } = await renderPost(post);
+const shareUrl = new URL(getPostPath(post.id), Astro.site ?? Astro.url).toString();
 ---
 
 <BaseLayout title={`${post.title} — Low Orbit Notes`} description={post.description}>
@@ -26,6 +44,7 @@ const { Content } = await renderPost(post);
   <PostArticle post={post}>
     <Content />
   </PostArticle>
+  <PostEndNav nextPost={nextPost} sharedTags={sharedTags} shareUrl={shareUrl} />
 </BaseLayout>
 
 <style>
